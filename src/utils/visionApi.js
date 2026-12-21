@@ -1,5 +1,21 @@
 import { createId } from './id.js';
 
+const orNull = type => ({ anyOf: [{ type }, { type: 'null' }] });
+
+const LABEL_SCHEMA = {
+  type: 'object',
+  properties: {
+    name: orNull('string'),
+    caloriesPer100g: orNull('number'),
+    proteinPer100g: orNull('number'),
+    carbsPer100g: orNull('number'),
+    fatPer100g: orNull('number'),
+    fiberPer100g: orNull('number'),
+  },
+  required: ['name', 'caloriesPer100g', 'proteinPer100g', 'carbsPer100g', 'fatPer100g', 'fiberPer100g'],
+  additionalProperties: false,
+};
+
 export async function readNutritionLabel(base64Data, mimeType, apiKey) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -10,8 +26,13 @@ export async function readNutritionLabel(base64Data, mimeType, apiKey) {
       'anthropic-dangerous-direct-browser-access': 'true',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 512,
+      model: 'claude-sonnet-5-6',
+      // Leaves room for the model's thinking, which counts towards this limit.
+      max_tokens: 16000,
+      output_config: {
+        effort: 'medium',
+        format: { type: 'json_schema', schema: LABEL_SCHEMA },
+      },
       messages: [{
         role: 'user',
         content: [
@@ -21,21 +42,11 @@ export async function readNutritionLabel(base64Data, mimeType, apiKey) {
           },
           {
             type: 'text',
-            text: `This is a nutrition facts label. Extract the nutritional information and return ONLY a valid JSON object with these exact fields:
-{
-  "name": "product name if visible on the label, or null",
-  "caloriesPer100g": <number>,
-  "proteinPer100g": <number>,
-  "carbsPer100g": <number>,
-  "fatPer100g": <number>,
-  "fiberPer100g": <number>
-}
+            text: `This is a nutrition facts label. Extract the product name and the nutritional values per 100g.
 
-If the label shows values per serving (not per 100g), convert them:
-- Find the serving size in grams
-- Divide each value by serving grams, then multiply by 100
+If the label only shows values per serving, convert them: find the serving size in grams, divide each value by it, then multiply by 100.
 
-Return ONLY the JSON object. No explanation, no markdown, just the JSON.`
+Use null for the name if it isn't visible, and null for any value you can't read or work out from the label. Don't estimate.`
           }
         ]
       }]
@@ -48,11 +59,16 @@ Return ONLY the JSON object. No explanation, no markdown, just the JSON.`
   }
 
   const data = await res.json();
-  const text = data.content?.[0]?.text?.trim() || '';
-  const match = text.match(/\{[\s\S]*\}/);
-  if (!match) throw new Error('Could not parse nutrition data from response');
+  // Thinking blocks can come before the answer, so find the text block by type.
+  const text = data.content?.find(block => block.type === 'text')?.text;
+  if (data.stop_reason !== 'end_turn' || !text) {
+    throw new Error('Could not read the label. Try again or enter the values below.');
+  }
 
-  const parsed = JSON.parse(match[0]);
+  const parsed = JSON.parse(text);
+  if (parsed.caloriesPer100g == null) {
+    throw new Error("Could not find the calories on this label. Retake the photo or enter the values below.");
+  }
 
   return {
     id: createId(),
