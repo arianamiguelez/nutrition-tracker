@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import CalorieRing from '../components/CalorieRing.jsx';
 import MacroBar from '../components/MacroBar.jsx';
 import MealCard from '../components/MealCard.jsx';
 import AddFoodSheet from '../components/AddFoodSheet.jsx';
@@ -52,7 +53,6 @@ export default function Dashboard({ settings, onAddFood }) {
   // Past days can't be added to, so their empty meals are left out.
   const mealGroups = groupByMeal(entries).filter(group => isToday || group.entries.length > 0);
 
-  const calPct = Math.min((totals.calories / settings.calorieGoal) * 100, 100);
   const calOver = totals.calories > settings.calorieGoal;
   const remaining = settings.calorieGoal - totals.calories;
 
@@ -83,17 +83,7 @@ export default function Dashboard({ settings, onAddFood }) {
       {/* Calorie ring */}
       <div className="cal-card card">
         <div className="cal-ring-wrap">
-          <svg className="cal-ring" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" strokeWidth="12" />
-            <circle
-              cx="60" cy="60" r="50" fill="none"
-              stroke={calOver ? '#ef4444' : '#16a34a'}
-              strokeWidth="12"
-              strokeDasharray={`${(calPct / 100) * 314} 314`}
-              strokeLinecap="round"
-              transform="rotate(-90 60 60)"
-            />
-          </svg>
+          <CalorieRing totals={totals} goal={settings.calorieGoal} />
           <div className="cal-ring-text">
             <span className="cal-consumed">{totals.calories}</span>
             <span className="cal-unit">kcal</span>
