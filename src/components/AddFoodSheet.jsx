@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { calcMacros } from '../utils/storage.js';
 
-export default function AddFoodSheet({ food, onLog, onClose }) {
-  const [grams, setGrams] = useState('100');
-  const [macros, setMacros] = useState(calcMacros(food, 100));
+export default function AddFoodSheet({ food, initialGrams = 100, submitLabel = 'Log Meal', onLog, onClose }) {
+  const [grams, setGrams] = useState(String(initialGrams));
+  const [macros, setMacros] = useState(calcMacros(food, initialGrams));
 
   useEffect(() => {
     const g = parseFloat(grams) || 0;
@@ -86,7 +86,7 @@ export default function AddFoodSheet({ food, onLog, onClose }) {
           onClick={handleLog}
           disabled={!parseFloat(grams) || parseFloat(grams) <= 0}
         >
-          Log Meal
+          {submitLabel}
         </button>
       </div>
     </>

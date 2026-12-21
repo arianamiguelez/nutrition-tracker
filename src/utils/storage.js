@@ -39,6 +39,14 @@ export function addLogEntry(date, entry) {
   localStorage.setItem(LOG_KEY, JSON.stringify(all));
 }
 
+export function updateLogEntry(date, entryId, changes) {
+  const all = JSON.parse(localStorage.getItem(LOG_KEY) || '{}');
+  if (all[date]) {
+    all[date] = all[date].map(e => (e.id === entryId ? { ...e, ...changes } : e));
+    localStorage.setItem(LOG_KEY, JSON.stringify(all));
+  }
+}
+
 export function removeLogEntry(date, entryId) {
   const all = JSON.parse(localStorage.getItem(LOG_KEY) || '{}');
   if (all[date]) {

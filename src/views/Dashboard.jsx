@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import MacroBar from '../components/MacroBar.jsx';
 import MealCard from '../components/MealCard.jsx';
-import { getLog, removeLogEntry, getTodayDate, toLocalDateString, formatDate } from '../utils/storage.js';
+import AddFoodSheet from '../components/AddFoodSheet.jsx';
+import { getLog, updateLogEntry, removeLogEntry, getTodayDate, toLocalDateString, formatDate } from '../utils/storage.js';
 
 export default function Dashboard({ settings, onAddFood }) {
   const [date, setDate] = useState(getTodayDate());
   const [entries, setEntries] = useState([]);
+  const [editingEntry, setEditingEntry] = useState(null);
 
   useEffect(() => {
     setEntries(getLog(date));
@@ -15,8 +17,15 @@ export default function Dashboard({ settings, onAddFood }) {
     setEntries(getLog(date));
   }
 
-  function handleDelete(id) {
-    removeLogEntry(date, id);
+  function handleSaveEdit(food, grams, macros) {
+    updateLogEntry(date, editingEntry.id, { grams, ...macros });
+    setEditingEntry(null);
+    refresh();
+  }
+
+  function handleDelete(entry) {
+    if (!window.confirm(`Delete ${entry.food.name} (${entry.grams}g)?`)) return;
+    removeLogEntry(date, entry.id);
     refresh();
   }
 
@@ -44,6 +53,16 @@ export default function Dashboard({ settings, onAddFood }) {
 
   return (
     <div className="view">
+      {editingEntry && (
+        <AddFoodSheet
+          food={editingEntry.food}
+          initialGrams={editingEntry.grams}
+          submitLabel="Save Changes"
+          onLog={handleSaveEdit}
+          onClose={() => setEditingEntry(null)}
+        />
+      )}
+
       {/* Date nav */}
       <div className="date-nav">
         <button className="date-btn" onClick={() => shiftDate(-1)}>‹</button>
@@ -114,7 +133,7 @@ export default function Dashboard({ settings, onAddFood }) {
       ) : (
         <div className="meal-list">
           {entries.map(entry => (
-            <MealCard key={entry.id} entry={entry} onDelete={handleDelete} />
+            <MealCard key={entry.id} entry={entry} onEdit={setEditingEntry} onDelete={handleDelete} />
           ))}
         </div>
       )}
