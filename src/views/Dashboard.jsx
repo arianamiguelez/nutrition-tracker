@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import MacroBar from '../components/MacroBar.jsx';
 import MealCard from '../components/MealCard.jsx';
-import { getLog, removeLogEntry, getTodayDate, formatDate } from '../utils/storage.js';
+import { getLog, removeLogEntry, getTodayDate, toLocalDateString, formatDate } from '../utils/storage.js';
 
 export default function Dashboard({ settings, onAddFood }) {
   const [date, setDate] = useState(getTodayDate());
@@ -23,7 +23,7 @@ export default function Dashboard({ settings, onAddFood }) {
   function shiftDate(delta) {
     const d = new Date(date + 'T12:00:00');
     d.setDate(d.getDate() + delta);
-    const newDate = d.toISOString().slice(0, 10);
+    const newDate = toLocalDateString(d);
     if (newDate <= getTodayDate()) setDate(newDate);
   }
 
