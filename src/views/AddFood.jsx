@@ -5,6 +5,10 @@ import AddFoodSheet from '../components/AddFoodSheet.jsx';
 
 const MODES = { HOME: 'home', SEARCH: 'search', SCAN: 'scan' };
 
+const EMPTY_MANUAL_FOOD = {
+  name: '', caloriesPer100g: '', proteinPer100g: '', carbsPer100g: '', fatPer100g: '', fiberPer100g: ''
+};
+
 export default function AddFood({ settings, onLog }) {
   const [mode, setMode] = useState(MODES.HOME);
   const [query, setQuery] = useState('');
@@ -19,9 +23,7 @@ export default function AddFood({ settings, onLog }) {
   const [scanError, setScanError] = useState('');
   const [scanResult, setScanResult] = useState(null);
   const [manualMode, setManualMode] = useState(false);
-  const [manualFood, setManualFood] = useState({
-    name: '', caloriesPer100g: '', proteinPer100g: '', carbsPer100g: '', fatPer100g: ''
-  });
+  const [manualFood, setManualFood] = useState(EMPTY_MANUAL_FOOD);
   const fileInputRef = useRef(null);
 
   async function handleSearch(e) {
@@ -55,6 +57,8 @@ export default function AddFood({ settings, onLog }) {
       return;
     }
 
+    // Don't let values from a previous scan carry over to a new label.
+    setManualFood(EMPTY_MANUAL_FOOD);
     setScanLoading(true);
     try {
       const { base64, mimeType } = await imageFileToBase64(file);
@@ -72,6 +76,18 @@ export default function AddFood({ settings, onLog }) {
     setManualFood(prev => ({ ...prev, [field]: value }));
   }
 
+  function handleEditScan() {
+    setManualFood({
+      name: scanResult.name,
+      caloriesPer100g: String(scanResult.caloriesPer100g),
+      proteinPer100g: String(scanResult.proteinPer100g),
+      carbsPer100g: String(scanResult.carbsPer100g),
+      fatPer100g: String(scanResult.fatPer100g),
+      fiberPer100g: String(scanResult.fiberPer100g),
+    });
+    setManualMode(true);
+  }
+
   function handleManualConfirm() {
     const food = {
       id: crypto.randomUUID(),
@@ -81,6 +97,7 @@ export default function AddFood({ settings, onLog }) {
       proteinPer100g: parseFloat(manualFood.proteinPer100g) || 0,
       carbsPer100g: parseFloat(manualFood.carbsPer100g) || 0,
       fatPer100g: parseFloat(manualFood.fatPer100g) || 0,
+      fiberPer100g: parseFloat(manualFood.fiberPer100g) || 0,
       source: 'manual',
     };
     setSelectedFood(food);
@@ -95,7 +112,7 @@ export default function AddFood({ settings, onLog }) {
     setScanResult(null);
     setScanError('');
     setManualMode(false);
-    setManualFood({ name: '', caloriesPer100g: '', proteinPer100g: '', carbsPer100g: '', fatPer100g: '' });
+    setManualFood(EMPTY_MANUAL_FOOD);
   }
 
   function handleLogged(food, grams, macros) {
@@ -264,7 +281,7 @@ export default function AddFood({ settings, onLog }) {
               <button className="btn-primary" onClick={() => setSelectedFood(scanResult)}>
                 Use This — Enter Grams
               </button>
-              <button className="btn-ghost" onClick={() => setManualMode(true)}>
+              <button className="btn-ghost" onClick={handleEditScan}>
                 Edit Values
               </button>
             </div>
@@ -286,6 +303,8 @@ export default function AddFood({ settings, onLog }) {
               <input className="field-input" type="number" inputMode="decimal" placeholder="e.g. 30" value={manualFood.carbsPer100g} onChange={e => handleManualChange('carbsPer100g', e.target.value)} />
               <label className="field-label">Fat (g per 100g)</label>
               <input className="field-input" type="number" inputMode="decimal" placeholder="e.g. 5" value={manualFood.fatPer100g} onChange={e => handleManualChange('fatPer100g', e.target.value)} />
+              <label className="field-label">Fiber (g per 100g)</label>
+              <input className="field-input" type="number" inputMode="decimal" placeholder="e.g. 3" value={manualFood.fiberPer100g} onChange={e => handleManualChange('fiberPer100g', e.target.value)} />
               <button
                 className="btn-primary"
                 onClick={handleManualConfirm}
