@@ -1,0 +1,123 @@
+import { useState, useEffect } from 'react';
+import MacroBar from '../components/MacroBar.jsx';
+import MealCard from '../components/MealCard.jsx';
+import { getLog, removeLogEntry, getTodayDate, formatDate } from '../utils/storage.js';
+
+export default function Dashboard({ settings, onAddFood }) {
+  const [date, setDate] = useState(getTodayDate());
+  const [entries, setEntries] = useState([]);
+
+  useEffect(() => {
+    setEntries(getLog(date));
+  }, [date]);
+
+  function refresh() {
+    setEntries(getLog(date));
+  }
+
+  function handleDelete(id) {
+    removeLogEntry(date, id);
+    refresh();
+  }
+
+  function shiftDate(delta) {
+    const d = new Date(date + 'T12:00:00');
+    d.setDate(d.getDate() + delta);
+    const newDate = d.toISOString().slice(0, 10);
+    if (newDate <= getTodayDate()) setDate(newDate);
+  }
+
+  const totals = entries.reduce(
+    (acc, e) => ({
+      calories: acc.calories + e.calories,
+      protein: acc.protein + e.protein,
+      carbs: acc.carbs + e.carbs,
+      fat: acc.fat + e.fat,
+      fiber: acc.fiber + (e.fiber || 0),
+    }),
+    { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
+  );
+
+  const calPct = Math.min((totals.calories / settings.calorieGoal) * 100, 100);
+  const calOver = totals.calories > settings.calorieGoal;
+  const remaining = settings.calorieGoal - totals.calories;
+
+  return (
+    <div className="view">
+      {/* Date nav */}
+      <div className="date-nav">
+        <button className="date-btn" onClick={() => shiftDate(-1)}>‹</button>
+        <span className="date-label">{formatDate(date)}</span>
+        <button
+          className="date-btn"
+          onClick={() => shiftDate(1)}
+          disabled={date >= getTodayDate()}
+        >›</button>
+      </div>
+
+      {/* Calorie ring */}
+      <div className="cal-card card">
+        <div className="cal-ring-wrap">
+          <svg className="cal-ring" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" strokeWidth="12" />
+            <circle
+              cx="60" cy="60" r="50" fill="none"
+              stroke={calOver ? '#ef4444' : '#16a34a'}
+              strokeWidth="12"
+              strokeDasharray={`${(calPct / 100) * 314} 314`}
+              strokeLinecap="round"
+              transform="rotate(-90 60 60)"
+            />
+          </svg>
+          <div className="cal-ring-text">
+            <span className="cal-consumed">{totals.calories}</span>
+            <span className="cal-unit">kcal</span>
+          </div>
+        </div>
+        <div className="cal-info">
+          <div className="cal-stat">
+            <span className="cal-stat-num">{settings.calorieGoal}</span>
+            <span className="cal-stat-label">Goal</span>
+          </div>
+          <div className="cal-stat">
+            <span className="cal-stat-num" style={{ color: calOver ? '#ef4444' : '#16a34a' }}>
+              {calOver ? `+${Math.abs(remaining)}` : remaining}
+            </span>
+            <span className="cal-stat-label">{calOver ? 'Over' : 'Left'}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Macro bars */}
+      <div className="macro-card card">
+        <MacroBar label="Protein" value={parseFloat(totals.protein.toFixed(1))} goal={settings.proteinGoal} color="#dc2626" />
+        <MacroBar label="Carbs" value={parseFloat(totals.carbs.toFixed(1))} goal={settings.carbsGoal} color="#ea580c" />
+        <MacroBar label="Fat" value={parseFloat(totals.fat.toFixed(1))} goal={settings.fatGoal} color="#9333ea" />
+        <MacroBar label="Fiber" value={parseFloat(totals.fiber.toFixed(1))} goal={settings.fiberGoal} color="#0891b2" />
+      </div>
+
+      {/* Meal log */}
+      <div className="meal-log-header">
+        <h2 className="section-title">Meals</h2>
+        {date === getTodayDate() && (
+          <button className="btn-add-inline" onClick={onAddFood}>+ Add</button>
+        )}
+      </div>
+
+      {entries.length === 0 ? (
+        <div className="empty-state">
+          <p>No meals logged {date === getTodayDate() ? 'today' : 'this day'}</p>
+          {date === getTodayDate() && (
+            <button className="btn-primary" onClick={onAddFood}>Add your first meal</button>
+          )}
+        </div>
+      ) : (
+        <div className="meal-list">
+          {entries.map(entry => (
+            <MealCard key={entry.id} entry={entry} onDelete={handleDelete} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
