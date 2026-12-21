@@ -1,3 +1,5 @@
+import { createId } from './id.js';
+
 export async function searchFoods(query) {
   const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&json=1&page_size=25&fields=id,product_name,brands,nutriments`;
   const res = await fetch(url);
@@ -10,7 +12,7 @@ export async function searchFoods(query) {
       p.nutriments?.['energy-kcal_100g'] != null
     )
     .map(p => ({
-      id: p.id || crypto.randomUUID(),
+      id: p.id || createId(),
       name: p.product_name.trim(),
       brand: p.brands ? p.brands.split(',')[0].trim() : null,
       caloriesPer100g: Math.round(p.nutriments['energy-kcal_100g']),

@@ -4,6 +4,7 @@ import Dashboard from './views/Dashboard.jsx';
 import AddFood from './views/AddFood.jsx';
 import Settings from './views/Settings.jsx';
 import { getSettings, addLogEntry, getTodayDate } from './utils/storage.js';
+import { createId } from './utils/id.js';
 
 export default function App() {
   const [view, setView] = useState('today');
@@ -11,7 +12,7 @@ export default function App() {
 
   const handleLog = useCallback((food, grams, macros) => {
     const entry = {
-      id: crypto.randomUUID(),
+      id: createId(),
       food,
       grams,
       ...macros,

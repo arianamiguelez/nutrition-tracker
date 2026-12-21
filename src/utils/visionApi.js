@@ -1,3 +1,5 @@
+import { createId } from './id.js';
+
 export async function readNutritionLabel(base64Data, mimeType, apiKey) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -53,7 +55,7 @@ Return ONLY the JSON object. No explanation, no markdown, just the JSON.`
   const parsed = JSON.parse(match[0]);
 
   return {
-    id: crypto.randomUUID(),
+    id: createId(),
     name: parsed.name || 'Scanned Food',
     brand: null,
     caloriesPer100g: Math.round(Number(parsed.caloriesPer100g) || 0),

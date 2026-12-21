@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { searchFoods } from '../utils/foodApi.js';
 import { readNutritionLabel, imageFileToBase64 } from '../utils/visionApi.js';
+import { createId } from '../utils/id.js';
 import AddFoodSheet from '../components/AddFoodSheet.jsx';
 
 const MODES = { HOME: 'home', SEARCH: 'search', SCAN: 'scan' };
@@ -90,7 +91,7 @@ export default function AddFood({ settings, onLog }) {
 
   function handleManualConfirm() {
     const food = {
-      id: crypto.randomUUID(),
+      id: createId(),
       name: manualFood.name || 'Manual Entry',
       brand: null,
       caloriesPer100g: parseFloat(manualFood.caloriesPer100g) || 0,
