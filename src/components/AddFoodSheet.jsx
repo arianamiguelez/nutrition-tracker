@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { calcMacros } from '../utils/storage.js';
+import { MEALS } from '../utils/meals.js';
 
-export default function AddFoodSheet({ food, initialGrams = 100, submitLabel = 'Log Meal', onLog, onClose }) {
+export default function AddFoodSheet({ food, initialGrams = 100, initialMeal, submitLabel = 'Log Meal', onLog, onClose }) {
   const [grams, setGrams] = useState(String(initialGrams));
+  const [meal, setMeal] = useState(initialMeal);
   const [macros, setMacros] = useState(calcMacros(food, initialGrams));
 
   useEffect(() => {
@@ -13,7 +15,7 @@ export default function AddFoodSheet({ food, initialGrams = 100, submitLabel = '
   function handleLog() {
     const g = parseFloat(grams);
     if (!g || g <= 0) return;
-    onLog(food, g, macros);
+    onLog(food, g, macros, meal);
   }
 
   return (
@@ -36,6 +38,20 @@ export default function AddFoodSheet({ food, initialGrams = 100, submitLabel = '
           <span className="carbs">C {food.carbsPer100g}g</span>
           <span className="fat">F {food.fatPer100g}g</span>
           {food.fiberPer100g > 0 && <span className="fiber">Fi {food.fiberPer100g}g</span>}
+        </div>
+
+        <div className="meal-picker" role="group" aria-label="Meal">
+          {MEALS.map(m => (
+            <button
+              key={m.id}
+              type="button"
+              className={`meal-option ${meal === m.id ? 'active' : ''}`}
+              aria-pressed={meal === m.id}
+              onClick={() => setMeal(m.id)}
+            >
+              {m.label}
+            </button>
+          ))}
         </div>
 
         <div className="sheet-gram-row">

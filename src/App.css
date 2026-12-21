@@ -213,10 +213,14 @@ html, body, #root {
 /* ─── Meal Log ──────────────────────────────────── */
 .meal-log-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  min-height: 32px;
   margin-bottom: 10px;
 }
+.meal-log-header .btn-add-inline { margin-left: auto; }
+.meal-group { margin-bottom: 18px; }
+.meal-group-cals { font-size: 14px; color: var(--text-muted); }
 
 .section-title { font-size: 17px; font-weight: 700; }
 
@@ -627,6 +631,23 @@ html, body, #root {
 .sheet-per100 .carbs { color: var(--carbs); font-weight: 600; }
 .sheet-per100 .fat { color: var(--fat); font-weight: 600; }
 .sheet-per100 .fiber { color: #0891b2; font-weight: 600; }
+
+.meal-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.meal-option {
+  min-height: 40px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.meal-option.active {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
 
 .sheet-gram-row { display: flex; flex-direction: column; gap: 8px; }
 .gram-label { font-size: 15px; font-weight: 600; }

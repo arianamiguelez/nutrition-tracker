@@ -3,6 +3,7 @@ import MacroBar from '../components/MacroBar.jsx';
 import MealCard from '../components/MealCard.jsx';
 import AddFoodSheet from '../components/AddFoodSheet.jsx';
 import { getLog, updateLogEntry, removeLogEntry, getTodayDate, toLocalDateString, formatDate } from '../utils/storage.js';
+import { groupByMeal } from '../utils/meals.js';
 
 export default function Dashboard({ settings, onAddFood }) {
   const [date, setDate] = useState(getTodayDate());
@@ -17,8 +18,8 @@ export default function Dashboard({ settings, onAddFood }) {
     setEntries(getLog(date));
   }
 
-  function handleSaveEdit(food, grams, macros) {
-    updateLogEntry(date, editingEntry.id, { grams, ...macros });
+  function handleSaveEdit(food, grams, macros, meal) {
+    updateLogEntry(date, editingEntry.id, { grams, meal, ...macros });
     setEditingEntry(null);
     refresh();
   }
@@ -47,6 +48,10 @@ export default function Dashboard({ settings, onAddFood }) {
     { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
   );
 
+  const isToday = date === getTodayDate();
+  // Past days can't be added to, so their empty meals are left out.
+  const mealGroups = groupByMeal(entries).filter(group => isToday || group.entries.length > 0);
+
   const calPct = Math.min((totals.calories / settings.calorieGoal) * 100, 100);
   const calOver = totals.calories > settings.calorieGoal;
   const remaining = settings.calorieGoal - totals.calories;
@@ -57,6 +62,7 @@ export default function Dashboard({ settings, onAddFood }) {
         <AddFoodSheet
           food={editingEntry.food}
           initialGrams={editingEntry.grams}
+          initialMeal={editingEntry.meal}
           submitLabel="Save Changes"
           onLog={handleSaveEdit}
           onClose={() => setEditingEntry(null)}
@@ -116,27 +122,39 @@ export default function Dashboard({ settings, onAddFood }) {
       </div>
 
       {/* Meal log */}
-      <div className="meal-log-header">
-        <h2 className="section-title">Meals</h2>
-        {date === getTodayDate() && (
-          <button className="btn-add-inline" onClick={onAddFood}>+ Add</button>
-        )}
-      </div>
-
-      {entries.length === 0 ? (
+      {mealGroups.length === 0 && (
         <div className="empty-state">
-          <p>No meals logged {date === getTodayDate() ? 'today' : 'this day'}</p>
-          {date === getTodayDate() && (
-            <button className="btn-primary" onClick={onAddFood}>Add your first meal</button>
-          )}
-        </div>
-      ) : (
-        <div className="meal-list">
-          {entries.map(entry => (
-            <MealCard key={entry.id} entry={entry} onEdit={setEditingEntry} onDelete={handleDelete} />
-          ))}
+          <p>No meals logged this day</p>
         </div>
       )}
+      {mealGroups.map(group => (
+        <section key={group.id} className="meal-group" aria-label={group.label}>
+          <div className="meal-log-header">
+            <h2 className="section-title">{group.label}</h2>
+            {group.entries.length > 0 && (
+              <span className="meal-group-cals">
+                {group.entries.reduce((sum, e) => sum + e.calories, 0)} kcal
+              </span>
+            )}
+            {isToday && group.id !== 'unsorted' && (
+              <button
+                className="btn-add-inline"
+                onClick={() => onAddFood(group.id)}
+                aria-label={`Add to ${group.label}`}
+              >
+                + Add
+              </button>
+            )}
+          </div>
+          {group.entries.length > 0 && (
+            <div className="meal-list">
+              {group.entries.map(entry => (
+                <MealCard key={entry.id} entry={entry} onEdit={setEditingEntry} onDelete={handleDelete} />
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
     </div>
   );
 }

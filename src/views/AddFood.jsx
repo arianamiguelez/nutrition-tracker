@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { searchFoods } from '../utils/foodApi.js';
 import { readNutritionLabel, imageFileToBase64 } from '../utils/visionApi.js';
 import { createId } from '../utils/id.js';
+import { mealForTime } from '../utils/meals.js';
 import AddFoodSheet from '../components/AddFoodSheet.jsx';
 
 const MODES = { HOME: 'home', SEARCH: 'search', SCAN: 'scan' };
@@ -10,7 +11,7 @@ const EMPTY_MANUAL_FOOD = {
   name: '', caloriesPer100g: '', proteinPer100g: '', carbsPer100g: '', fatPer100g: '', fiberPer100g: ''
 };
 
-export default function AddFood({ settings, onLog }) {
+export default function AddFood({ settings, meal, onLog }) {
   const [mode, setMode] = useState(MODES.HOME);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -116,8 +117,8 @@ export default function AddFood({ settings, onLog }) {
     setManualFood(EMPTY_MANUAL_FOOD);
   }
 
-  function handleLogged(food, grams, macros) {
-    onLog(food, grams, macros);
+  function handleLogged(food, grams, macros, chosenMeal) {
+    onLog(food, grams, macros, chosenMeal);
     setSelectedFood(null);
     reset();
   }
@@ -127,6 +128,7 @@ export default function AddFood({ settings, onLog }) {
       {selectedFood && (
         <AddFoodSheet
           food={selectedFood}
+          initialMeal={meal || mealForTime()}
           onLog={handleLogged}
           onClose={() => setSelectedFood(null)}
         />

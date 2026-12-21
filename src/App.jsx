@@ -9,20 +9,29 @@ import { createId } from './utils/id.js';
 export default function App() {
   const [view, setView] = useState('today');
   const [settings, setSettings] = useState(getSettings);
+  // Meal section the user tapped "+ Add" in; null means pick by time of day.
+  const [addMeal, setAddMeal] = useState(null);
 
-  const handleLog = useCallback((food, grams, macros) => {
+  const handleLog = useCallback((food, grams, macros, meal) => {
     const entry = {
       id: createId(),
       food,
       grams,
+      meal,
       ...macros,
     };
     addLogEntry(getTodayDate(), entry);
     setView('today');
   }, []);
 
-  const handleAddFood = useCallback(() => {
+  const handleAddFood = useCallback((meal) => {
+    setAddMeal(meal);
     setView('add');
+  }, []);
+
+  const handleNav = useCallback((nextView) => {
+    setAddMeal(null);
+    setView(nextView);
   }, []);
 
   const handleSettingsUpdate = useCallback((updated) => {
@@ -36,13 +45,13 @@ export default function App() {
           <Dashboard settings={settings} onAddFood={handleAddFood} />
         )}
         {view === 'add' && (
-          <AddFood settings={settings} onLog={handleLog} />
+          <AddFood settings={settings} meal={addMeal} onLog={handleLog} />
         )}
         {view === 'settings' && (
           <Settings settings={settings} onUpdate={handleSettingsUpdate} />
         )}
       </main>
-      <NavBar view={view} setView={setView} />
+      <NavBar view={view} setView={handleNav} />
     </div>
   );
 }
