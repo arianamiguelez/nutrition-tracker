@@ -31,7 +31,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg}'],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/world\.openfoodfacts\.org\/.*/i,
+            urlPattern: /^https:\/\/search\.openfoodfacts\.org\/.*/i,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'food-api-cache',

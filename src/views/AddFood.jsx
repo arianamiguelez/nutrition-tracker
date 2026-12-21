@@ -37,8 +37,8 @@ export default function AddFood({ settings, onLog }) {
       const foods = await searchFoods(query.trim());
       setResults(foods);
       if (foods.length === 0) setSearchError('No results found. Try different keywords.');
-    } catch {
-      setSearchError('Search failed. Check your connection and try again.');
+    } catch (err) {
+      setSearchError(err.message);
     } finally {
       setSearching(false);
     }
