@@ -211,16 +211,46 @@ html, body, #root {
 }
 
 /* ─── Meal Log ──────────────────────────────────── */
-.meal-log-header {
+.meal-group {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+}
+.meal-group-header { display: flex; align-items: center; padding-right: 14px; }
+.meal-group-toggle {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 32px;
-  margin-bottom: 10px;
+  flex: 1;
+  min-height: 60px;
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-.meal-log-header .btn-add-inline { margin-left: auto; }
-.meal-group { margin-bottom: 18px; }
-.meal-group-cals { font-size: 14px; color: var(--text-muted); }
+.meal-group-text { display: flex; flex-direction: column; gap: 2px; }
+.meal-group-summary { font-size: 13px; color: var(--text-muted); }
+.meal-group-chevron {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .15s;
+}
+.meal-group-toggle[aria-expanded="true"] .meal-group-chevron { transform: rotate(90deg); }
+.meal-group .meal-list { padding: 0 12px 12px; }
+.meal-group .meal-card { background: var(--bg); box-shadow: none; }
+.meal-group .meal-icon-btn:hover { background: var(--border); }
+.meal-group-empty { font-size: 14px; color: var(--text-muted); padding: 4px 2px; }
 
 .section-title { font-size: 17px; font-weight: 700; }
 

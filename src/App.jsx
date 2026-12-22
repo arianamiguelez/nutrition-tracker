@@ -11,6 +11,8 @@ export default function App() {
   const [settings, setSettings] = useState(getSettings);
   // Meal section the user tapped "+ Add" in; null means pick by time of day.
   const [addMeal, setAddMeal] = useState(null);
+  // Meal that was just logged to, so Today can open it and show the new food.
+  const [loggedMeal, setLoggedMeal] = useState(null);
 
   const handleLog = useCallback((food, grams, macros, meal) => {
     const entry = {
@@ -21,6 +23,7 @@ export default function App() {
       ...macros,
     };
     addLogEntry(getTodayDate(), entry);
+    setLoggedMeal(meal);
     setView('today');
   }, []);
 
@@ -31,6 +34,7 @@ export default function App() {
 
   const handleNav = useCallback((nextView) => {
     setAddMeal(null);
+    setLoggedMeal(null);
     setView(nextView);
   }, []);
 
@@ -42,7 +46,7 @@ export default function App() {
     <div className="app">
       <main className="main-content">
         {view === 'today' && (
-          <Dashboard settings={settings} onAddFood={handleAddFood} />
+          <Dashboard settings={settings} initialOpenMeal={loggedMeal} onAddFood={handleAddFood} />
         )}
         {view === 'add' && (
           <AddFood settings={settings} meal={addMeal} onLog={handleLog} />

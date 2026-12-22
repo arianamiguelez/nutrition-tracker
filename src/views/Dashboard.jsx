@@ -6,10 +6,11 @@ import AddFoodSheet from '../components/AddFoodSheet.jsx';
 import { getLog, updateLogEntry, removeLogEntry, getTodayDate, toLocalDateString, formatDate } from '../utils/storage.js';
 import { groupByMeal } from '../utils/meals.js';
 
-export default function Dashboard({ settings, onAddFood }) {
+export default function Dashboard({ settings, initialOpenMeal, onAddFood }) {
   const [date, setDate] = useState(getTodayDate());
   const [entries, setEntries] = useState([]);
   const [editingEntry, setEditingEntry] = useState(null);
+  const [openMeals, setOpenMeals] = useState(initialOpenMeal ? [initialOpenMeal] : []);
 
   useEffect(() => {
     setEntries(getLog(date));
@@ -22,7 +23,14 @@ export default function Dashboard({ settings, onAddFood }) {
   function handleSaveEdit(food, grams, macros, meal) {
     updateLogEntry(date, editingEntry.id, { grams, meal, ...macros });
     setEditingEntry(null);
+    if (meal && meal !== editingEntry.meal) {
+      setOpenMeals(prev => (prev.includes(meal) ? prev : [...prev, meal]));
+    }
     refresh();
+  }
+
+  function toggleMeal(id) {
+    setOpenMeals(prev => (prev.includes(id) ? prev.filter(m => m !== id) : [...prev, id]));
   }
 
   function handleDelete(entry) {
@@ -117,34 +125,49 @@ export default function Dashboard({ settings, onAddFood }) {
           <p>No meals logged this day</p>
         </div>
       )}
-      {mealGroups.map(group => (
-        <section key={group.id} className="meal-group" aria-label={group.label}>
-          <div className="meal-log-header">
-            <h2 className="section-title">{group.label}</h2>
-            {group.entries.length > 0 && (
-              <span className="meal-group-cals">
-                {group.entries.reduce((sum, e) => sum + e.calories, 0)} kcal
-              </span>
-            )}
-            {isToday && group.id !== 'unsorted' && (
+      {mealGroups.map(group => {
+        const isOpen = openMeals.includes(group.id);
+        const count = group.entries.length;
+        const calories = group.entries.reduce((sum, e) => sum + e.calories, 0);
+        return (
+          <section key={group.id} className="meal-group" aria-label={group.label}>
+            <div className="meal-group-header">
               <button
-                className="btn-add-inline"
-                onClick={() => onAddFood(group.id)}
-                aria-label={`Add to ${group.label}`}
+                className="meal-group-toggle"
+                onClick={() => toggleMeal(group.id)}
+                aria-expanded={isOpen}
               >
-                + Add
+                <svg className="meal-group-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+                <span className="meal-group-text">
+                  <span className="section-title">{group.label}</span>
+                  <span className="meal-group-summary">
+                    {count === 0 ? 'Empty' : `${count} ${count === 1 ? 'food' : 'foods'} · ${calories} kcal`}
+                  </span>
+                </span>
               </button>
-            )}
-          </div>
-          {group.entries.length > 0 && (
-            <div className="meal-list">
-              {group.entries.map(entry => (
-                <MealCard key={entry.id} entry={entry} onEdit={setEditingEntry} onDelete={handleDelete} />
-              ))}
+              {isToday && group.id !== 'unsorted' && (
+                <button
+                  className="btn-add-inline"
+                  onClick={() => onAddFood(group.id)}
+                  aria-label={`Add to ${group.label}`}
+                >
+                  + Add
+                </button>
+              )}
             </div>
-          )}
-        </section>
-      ))}
+            {isOpen && (
+              <div className="meal-list">
+                {count === 0 && <p className="meal-group-empty">No food logged here yet</p>}
+                {group.entries.map(entry => (
+                  <MealCard key={entry.id} entry={entry} onEdit={setEditingEntry} onDelete={handleDelete} />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
