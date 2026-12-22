@@ -26,3 +26,17 @@ export function groupByMeal(entries) {
   }
   return groups;
 }
+
+// The macro with the most grams across a meal, or null if there are none.
+export function topMacro(entries) {
+  let top = null;
+  let topGrams = 0;
+  for (const macro of ['protein', 'carbs', 'fat']) {
+    const grams = entries.reduce((sum, e) => sum + e[macro], 0);
+    if (grams > topGrams) {
+      top = macro;
+      topGrams = grams;
+    }
+  }
+  return top;
+}

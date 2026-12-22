@@ -1,4 +1,5 @@
 import MealCard from './MealCard.jsx';
+import { topMacro } from '../utils/meals.js';
 
 const MAX_PEEKING = 3;
 
@@ -7,10 +8,11 @@ const MAX_PEEKING = 3;
 export default function MealFolder({ group, index, isOpen, onToggle, onAdd, onEdit, onDelete }) {
   const row = Math.floor(index / 2) * 10;
   const count = group.entries.length;
+  const macro = topMacro(group.entries);
   const calories = group.entries.reduce((sum, e) => sum + e.calories, 0);
 
   return (
-    <section className="meal-group" aria-label={group.label}>
+    <section className="meal-group" data-macro={macro} aria-label={group.label}>
       <div className={`folder ${isOpen ? 'open' : ''}`} style={{ order: row + (index % 2) }}>
         <button className="meal-group-toggle" onClick={onToggle} aria-expanded={isOpen}>
           <span className="folder-back" aria-hidden="true" />
@@ -22,6 +24,7 @@ export default function MealFolder({ group, index, isOpen, onToggle, onAdd, onEd
             <span className="meal-group-summary">
               {count === 0 ? 'Empty' : `${count} ${count === 1 ? 'food' : 'foods'} · ${calories} kcal`}
             </span>
+            {macro && <span className="folder-macro">Top macro: {macro}</span>}
           </span>
         </button>
         {onAdd && (
