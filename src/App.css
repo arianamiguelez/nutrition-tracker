@@ -211,46 +211,96 @@ html, body, #root {
 }
 
 /* ─── Meal Log ──────────────────────────────────── */
-.meal-group {
-  background: var(--card);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  margin-bottom: 10px;
+/* Meal folders: a tabbed back, cards peeking out, and a front with the label. */
+.folder-grid {
+  --folder-back: #7cc796;
+  --folder-front: #c3ead0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 12px;
 }
-.meal-group-header { display: flex; align-items: center; padding-right: 14px; }
+.meal-group { display: contents; }
+.folder { position: relative; height: 128px; min-width: 0; }
 .meal-group-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-height: 60px;
-  padding: 10px 14px;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  width: 100%;
   background: none;
   border: none;
-  border-radius: var(--radius);
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.meal-group-text { display: flex; flex-direction: column; gap: 2px; }
-.meal-group-summary { font-size: 13px; color: var(--text-muted); }
-.meal-group-chevron {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform .15s;
+.folder-back {
+  position: absolute;
+  inset: 12px 0 0;
+  z-index: -3;
+  background: var(--folder-back);
+  border-radius: 0 12px 12px 12px;
 }
-.meal-group-toggle[aria-expanded="true"] .meal-group-chevron { transform: rotate(90deg); }
-.meal-group .meal-list { padding: 0 12px 12px; }
-.meal-group .meal-card { background: var(--bg); box-shadow: none; }
-.meal-group .meal-icon-btn:hover { background: var(--border); }
-.meal-group-empty { font-size: 14px; color: var(--text-muted); padding: 4px 2px; }
+.folder-back::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 46%;
+  height: 12px;
+  background: var(--folder-back);
+  border-radius: 10px 10px 0 0;
+}
+.folder-paper {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 60px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.folder-paper.p1 { top: 32px; }
+.folder-paper.p2 { top: 25px; left: 17px; right: 17px; z-index: -1; }
+.folder-paper.p3 { top: 18px; left: 22px; right: 22px; z-index: -2; }
+.folder-front {
+  position: absolute;
+  inset: 48px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 12px;
+  background: var(--folder-front);
+  border-radius: 12px;
+  box-shadow: 0 -2px 5px rgba(0,0,0,.08);
+}
+.folder.open .folder-front { box-shadow: inset 0 0 0 2px var(--primary); }
+.meal-group-summary { font-size: 13px; color: #3f5a4a; }
+.folder-add {
+  position: absolute;
+  right: 8px;
+  top: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--card);
+  border: none;
+  border-radius: 50%;
+  color: var(--primary-dark);
+  cursor: pointer;
+}
+.folder-add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.folder-panel {
+  grid-column: 1 / -1;
+  padding: 12px;
+  background: var(--folder-front);
+  border-radius: 12px;
+}
+.folder-panel-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.meal-group-empty { font-size: 14px; color: #3f5a4a; }
+.food-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 .section-title { font-size: 17px; font-weight: 700; }
 
@@ -265,39 +315,29 @@ html, body, #root {
   cursor: pointer;
 }
 
-.meal-list { display: flex; flex-direction: column; gap: 8px; }
-
 .meal-card {
-  background: var(--card);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow);
-  padding: 12px;
-}
-
-.meal-card-main {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 8px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--card);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
 }
-
-.meal-card-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-.meal-card-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.meal-card-top { display: flex; align-items: center; margin: 0 -8px 4px 0; }
+.meal-card-cals { display: flex; align-items: baseline; gap: 3px; margin-right: auto; }
+.meal-cal-number { font-size: 20px; font-weight: 800; color: var(--primary); }
+.meal-cal-label { font-size: 11px; color: var(--text-muted); }
+.meal-card-name { font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .meal-card-brand { font-size: 12px; color: var(--text-muted); }
 .meal-card-grams { font-size: 12px; color: var(--text-muted); }
 
-.meal-card-cals {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  margin-left: 12px;
-}
-
-.meal-cal-number { font-size: 20px; font-weight: 800; color: var(--primary); }
-.meal-cal-label { font-size: 11px; color: var(--text-muted); }
-
 .meal-card-macros {
   display: flex;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 8px;
   gap: 6px;
   align-items: center;
 }
@@ -314,15 +354,13 @@ html, body, #root {
 .macro-chip.fat { background: #faf5ff; color: var(--fat); }
 .macro-chip.fiber { background: #ecfeff; color: #0891b2; }
 
-.meal-card-title { display: flex; align-items: center; }
-.meal-card-title .meal-card-name { margin-right: 4px; min-width: 0; overflow-wrap: anywhere; }
 /* Tap area is larger than the icon; negative margins keep the row compact. */
 .meal-icon-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 36px;
+  width: 34px;
   height: 36px;
   margin: -8px 0;
   background: none;
