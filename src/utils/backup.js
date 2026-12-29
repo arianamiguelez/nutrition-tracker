@@ -1,6 +1,8 @@
 import { getAllLogs, saveAllLogs, getSettings, getTodayDate } from './storage.js';
+import { getWeights, saveWeights, isValidWeight } from './weight.js';
 
 const GOALS = ['calorieGoal', 'proteinGoal', 'carbsGoal', 'fatGoal', 'fiberGoal'];
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const NUMBERS = ['grams', 'calories', 'protein', 'carbs', 'fat'];
 
 // The API key is left out on purpose: backup files get copied around.
@@ -12,6 +14,7 @@ export function createBackup() {
     savedOn: getTodayDate(),
     goals: Object.fromEntries(GOALS.map(goal => [goal, settings[goal]])),
     log: getAllLogs(),
+    weights: getWeights(),
   };
 }
 
@@ -52,11 +55,14 @@ export function parseBackup(text) {
     data = null;
   }
   const days = data?.app === 'nutrition-tracker' && data.log && typeof data.log === 'object' ? Object.entries(data.log) : null;
-  if (!days || !days.every(([date, entries]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(entries) && entries.every(isEntry))) {
+  // Backups made before the weight tracker have no weights.
+  const weights = data?.weights ?? {};
+  const weightsOk = typeof weights === 'object' && Object.entries(weights).every(([date, kg]) => DATE.test(date) && isValidWeight(kg));
+  if (!weightsOk || !days || !days.every(([date, entries]) => DATE.test(date) && Array.isArray(entries) && entries.every(isEntry))) {
     throw new Error("This isn't a backup from this app, or the file is damaged. Nothing was changed.");
   }
   const goals = Object.fromEntries(GOALS.filter(goal => data.goals?.[goal] > 0).map(goal => [goal, data.goals[goal]]));
-  return { log: data.log, goals };
+  return { log: data.log, goals, weights };
 }
 
 // Adds foods that aren't here yet. Existing foods are never changed or removed.
@@ -70,5 +76,13 @@ export function restoreLog(backupLog) {
     added += missing.length;
   }
   saveAllLogs(all);
+  return added;
+}
+
+// Same rule for weights: a day that already has one keeps it.
+export function restoreWeights(backupWeights) {
+  const current = getWeights();
+  const added = Object.keys(backupWeights).filter(date => !(date in current)).length;
+  saveWeights({ ...backupWeights, ...current });
   return added;
 }

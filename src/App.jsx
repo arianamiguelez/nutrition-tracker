@@ -4,6 +4,7 @@ import NavBar from './components/NavBar.jsx';
 import Dashboard from './views/Dashboard.jsx';
 import AddFood from './views/AddFood.jsx';
 import Settings from './views/Settings.jsx';
+import Weight from './views/Weight.jsx';
 import { getSettings, addLogEntry, getTodayDate } from './utils/storage.js';
 import { createId } from './utils/id.js';
 
@@ -45,7 +46,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <main className="main-content">
+      <main className="main-content" key={view /* each screen starts at the top */}>
         {/* Other screens have a left-aligned title where the left arch would be. */}
         {view === 'today' && <Arch side="left" />}
         <Arch side="right" />
@@ -56,10 +57,11 @@ export default function App() {
           <AddFood settings={settings} meal={addMeal} onLog={handleLog} />
         )}
         {view === 'settings' && (
-          <Settings settings={settings} onUpdate={handleSettingsUpdate} />
+          <Settings settings={settings} onUpdate={handleSettingsUpdate} onOpenWeight={() => handleNav('weight')} />
         )}
+        {view === 'weight' && <Weight onBack={() => handleNav('settings')} />}
       </main>
-      <NavBar view={view} setView={handleNav} />
+      <NavBar view={view === 'weight' ? 'settings' : view} setView={handleNav} />
     </div>
   );
 }

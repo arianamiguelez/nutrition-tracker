@@ -1,13 +1,15 @@
 import { useState, useRef } from 'react';
 import { saveSettings, DEFAULT_SETTINGS } from '../utils/storage.js';
-import { saveBackupFile, parseBackup, restoreLog } from '../utils/backup.js';
+import { saveBackupFile, parseBackup, restoreLog, restoreWeights } from '../utils/backup.js';
+import { getWeights, toWeightList } from '../utils/weight.js';
 
-export default function Settings({ settings, onUpdate }) {
+export default function Settings({ settings, onUpdate, onOpenWeight }) {
   const [form, setForm] = useState({ ...settings });
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
   const [backupMessage, setBackupMessage] = useState(null);
   const restoreInputRef = useRef(null);
+  const latestWeight = toWeightList(getWeights()).at(-1);
 
   function handleChange(field, value) {
     setForm(prev => ({ ...prev, [field]: value }));
@@ -43,20 +45,21 @@ export default function Settings({ settings, onUpdate }) {
     e.target.value = '';
     if (!file) return;
     try {
-      const { log, goals } = parseBackup(await file.text());
+      const { log, goals, weights } = parseBackup(await file.text());
       const added = restoreLog(log);
+      const addedWeights = restoreWeights(weights);
       const updated = { ...settings, ...goals };
       saveSettings(updated);
       onUpdate(updated);
       setForm(prev => ({ ...prev, ...goals }));
-      setBackupMessage({ text: `Backup restored: ${added} ${added === 1 ? 'food' : 'foods'} added.` });
+      setBackupMessage({ text: `Backup restored: ${added} ${added === 1 ? 'food' : 'foods'}${addedWeights ? ` and ${addedWeights} ${addedWeights === 1 ? 'weight' : 'weights'}` : ''} added.` });
     } catch (err) {
       setBackupMessage({ error: true, text: err.message });
     }
   }
 
   function handleClearAll() {
-    if (window.confirm('Delete ALL logged data? This cannot be undone.')) {
+    if (window.confirm('Delete ALL logged meals? This cannot be undone. Your weight history is kept.')) {
       localStorage.removeItem('nt_log');
       alert('All meal data cleared.');
     }
@@ -65,6 +68,16 @@ export default function Settings({ settings, onUpdate }) {
   return (
     <div className="view">
       <h2 className="view-title">Settings</h2>
+
+      {/* Weight */}
+      <button className="card weight-link" onClick={onOpenWeight}>
+        <svg className="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 14l3.5-4 3.5 2.5L20 7" /></svg>
+        <span className="weight-link-text">
+          <span className="settings-section-title">Weight Tracker</span>
+          <span className="settings-desc">{latestWeight ? `Latest: ${latestWeight.kg.toFixed(1)} kg` : 'Follow your weight over time'}</span>
+        </span>
+        <span className="weight-link-arrow" aria-hidden="true">›</span>
+      </button>
 
       {/* API Key */}
       <div className="settings-section card">
@@ -121,9 +134,9 @@ export default function Settings({ settings, onUpdate }) {
       <div className="settings-section card backup-card">
         <h3 className="settings-section-title">Backup</h3>
         <p className="settings-desc">
-          Your foods are saved on this device only. Save a backup file now and then so you
-          don't lose them, or to move them to another device. Restoring adds foods and your
-          saved goals; it never removes foods.
+          Your foods and weights are saved on this device only. Save a backup file now and then so you
+          don't lose them, or to move them to another device. Restoring adds what's
+          missing and your saved goals; it never removes anything.
         </p>
         <button className="btn-primary" onClick={handleBackup}>Save a Backup</button>
         <button className="btn-ghost" onClick={() => restoreInputRef.current.click()}>Restore a Backup</button>

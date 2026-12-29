@@ -1011,6 +1011,47 @@ html, body, #root {
 .backup-card { margin-top: 12px; }
 .danger-card { border: 1.5px solid #cf9a8a; }
 
+/* ─── Weight ────────────────────────────────────── */
+.weight-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+.weight-link .line-icon { width: 30px; height: 30px; flex-shrink: 0; color: var(--primary); }
+.weight-link-text { display: flex; flex-direction: column; flex: 1; }
+.weight-link-arrow { font-size: 26px; line-height: 1; color: var(--primary); }
+
+.weight-stats { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-bottom: 12px; }
+.weight-readout { margin-bottom: 8px; font-size: 14px; color: var(--text-muted); }
+.weight-readout strong { color: var(--text); }
+/* pan-y: sliding sideways reads the graph, sliding up or down still scrolls. */
+.weight-chart svg { display: block; width: 100%; border-radius: 8px; touch-action: pan-y; cursor: pointer; }
+.weight-chart svg:focus { outline: none; }
+.weight-chart svg:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.weight-grid { stroke: var(--border); stroke-width: 1; }
+.weight-axis { fill: var(--text-muted); font-size: 12px; }
+.weight-area { fill: var(--protein); opacity: .12; }
+.weight-line { fill: none; stroke: var(--protein); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.weight-cursor { stroke: var(--text-muted); stroke-width: 1; }
+.weight-dot { fill: var(--protein); stroke: var(--card); stroke-width: 2; }
+.weight-dot.active { fill: var(--primary); }
+
+.weight-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.weight-fields > div { min-width: 0; }
+.weight-fields .field-label { margin-bottom: 6px; }
+/* iPhones draw date fields wider and shorter than other fields. */
+.weight-fields .field-input { height: 46px; min-width: 0; -webkit-appearance: none; appearance: none; }
+
+.weight-history { list-style: none; margin-top: 8px; }
+.weight-history li { display: flex; align-items: center; gap: 4px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 15px; }
+.weight-history li:first-child { border-top: none; }
+.weight-history strong { margin-right: 8px; }
+.weight-history-date { flex: 1; }
+
 /* ─── Misc ──────────────────────────────────────── */
 .hidden { display: none; }
 .error-msg { color: var(--danger); font-size: 13px; padding: 8px 0; }
@@ -1021,6 +1062,7 @@ html, body, #root {
   .arch { width: 70px; height: 70px; }
   .macro-card { grid-template-columns: 1fr; }
   .folder .section-title { font-size: 17px; }
+  .weight-fields { grid-template-columns: 1fr; }
 }
 
 /* ─── Wide windows: show the app as a rounded card ─ */
