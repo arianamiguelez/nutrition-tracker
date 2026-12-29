@@ -12,9 +12,12 @@ function formatMonth(days) {
   return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
+const formatKg = kg => (kg < 0.1 ? 'Under 0.1 kg' : `${kg.toFixed(1)} kg`);
+
 function Estimate({ result, calories }) {
   const kcal = n => `${n.toLocaleString('en-US')} kcal`;
   const change = result.direction < 0 ? 'lower' : 'higher';
+  const verb = result.direction < 0 ? 'lost' : 'gained';
   const burnLine = `You burn about ${kcal(result.burn ?? 0)} a day and your goal is ${kcal(calories)}.`;
   const [title, text] = {
     missing: ['Time to target', 'Answer all the questions above to see how long it could take.'],
@@ -31,8 +34,15 @@ function Estimate({ result, calories }) {
   return (
     <div className="estimate">
       <span className="estimate-title">{title}</span>
+      {/* A pace longer than the whole journey would overshoot the target. */}
+      {result.status === 'ok' && result.days >= 7 && (
+        <div className="estimate-pace">
+          <span><strong>{formatKg(result.firstWeek)}</strong> {verb} a week</span>
+          {result.days >= 30 && <span><strong>{formatKg(result.firstMonth)}</strong> {verb} a month</span>}
+        </div>
+      )}
       <span className="settings-desc">{text}</span>
-      {result.status === 'ok' && <span className="settings-desc">This is a rough guide, not medical advice. Real progress varies.</span>}
+      {result.status === 'ok' && <span className="settings-desc">{result.days >= 7 && 'The weekly and monthly pace is for the beginning; it slows down as you get closer. '}This is a rough guide, not medical advice. Real progress varies.</span>}
     </div>
   );
 }

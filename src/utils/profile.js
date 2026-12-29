@@ -73,6 +73,9 @@ export function estimateTarget(profile, calories, latestWeight) {
   if ((levelWeight - current) * direction <= 0) return { status: 'wrongWay', burn, direction };
   if ((levelWeight - targetWeight) * direction <= 0) return { status: 'levelsOff', burn, direction, levelWeight: Math.round(levelWeight) };
 
-  const days = Math.ceil((KCAL_PER_KG / (10 * factor)) * Math.log((current - levelWeight) / (targetWeight - levelWeight)));
-  return days > MAX_DAYS ? { status: 'slow', burn, direction } : { status: 'ok', burn, days };
+  const slowdown = KCAL_PER_KG / (10 * factor); // days
+  const changeAfter = d => Math.abs(current - levelWeight) * (1 - Math.exp(-d / slowdown));
+  const days = Math.ceil(slowdown * Math.log((current - levelWeight) / (targetWeight - levelWeight)));
+  if (days > MAX_DAYS) return { status: 'slow', burn, direction };
+  return { status: 'ok', burn, direction, days, firstWeek: changeAfter(7), firstMonth: changeAfter(30) };
 }

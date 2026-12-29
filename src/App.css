@@ -1049,6 +1049,8 @@ select.field-input {
   border-radius: var(--radius-sm);
 }
 .estimate-title { font-family: var(--display); font-size: 22px; line-height: 1.2; color: var(--primary); }
+.estimate-pace { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 4px 0; font-size: 13px; }
+.estimate-pace strong { display: block; font-family: var(--display); font-size: 20px; font-weight: 400; line-height: 1.2; }
 .estimate .settings-desc { color: var(--text); }
 /* iPhones draw date fields wider and shorter than other fields. */
 .paired-fields .field-input { height: 46px; min-width: 0; -webkit-appearance: none; appearance: none; }
