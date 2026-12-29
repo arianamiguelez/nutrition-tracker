@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'Nutrition Tracker',
         short_name: 'NutriTrack',
         description: 'Track your daily calories and macros',
-        theme_color: '#16a34a',
-        background_color: '#f0fdf4',
+        theme_color: '#5a4334',
+        background_color: '#e9dcc3',
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',
@@ -28,7 +28,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg}'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/search\.openfoodfacts\.org\/.*/i,

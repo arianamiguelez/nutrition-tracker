@@ -139,12 +139,12 @@ export default function AddFood({ settings, meal, onLog }) {
           <h2 className="view-title">Add Food</h2>
           <div className="add-options">
             <button className="add-option-card" onClick={() => setMode(MODES.SEARCH)}>
-              <span className="add-option-icon">🔍</span>
+              <svg className="line-icon add-option-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
               <span className="add-option-label">Search Food</span>
               <span className="add-option-sub">Find by name in database</span>
             </button>
             <button className="add-option-card" onClick={() => setMode(MODES.SCAN)}>
-              <span className="add-option-icon">📷</span>
+              <svg className="line-icon add-option-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z" /><circle cx="12" cy="13" r="3.6" /></svg>
               <span className="add-option-label">Scan Label</span>
               <span className="add-option-sub">
                 {settings.apiKey ? 'AI reads the nutrition facts' : 'Take photo, enter values'}
@@ -206,7 +206,6 @@ export default function AddFood({ settings, meal, onLog }) {
 
           {!settings.apiKey && (
             <div className="info-banner">
-              <span>💡</span>
               <span>No API key set — take a photo to reference, then enter values manually. Add a key in Settings for auto-reading.</span>
             </div>
           )}
@@ -225,7 +224,7 @@ export default function AddFood({ settings, meal, onLog }) {
                 className="camera-btn"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <span className="camera-icon">📷</span>
+                <svg className="line-icon camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z" /><circle cx="12" cy="13" r="3.6" /></svg>
                 <span>Take Photo of Label</span>
               </button>
             </div>

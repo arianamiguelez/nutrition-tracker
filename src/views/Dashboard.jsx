@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Daisy } from '../components/Decor.jsx';
 import CalorieRing from '../components/CalorieRing.jsx';
 import MacroBar from '../components/MacroBar.jsx';
 import MealFolder from '../components/MealFolder.jsx';
@@ -65,7 +66,7 @@ export default function Dashboard({ settings, initialOpenMeal, onAddFood }) {
   const remaining = settings.calorieGoal - totals.calories;
 
   return (
-    <div className="view">
+    <div className="view today">
       {editingEntry && (
         <AddFoodSheet
           food={editingEntry.food}
@@ -79,12 +80,13 @@ export default function Dashboard({ settings, initialOpenMeal, onAddFood }) {
 
       {/* Date nav */}
       <div className="date-nav">
-        <button className="date-btn" onClick={() => shiftDate(-1)}>‹</button>
+        <button className="date-btn" onClick={() => shiftDate(-1)} aria-label="Previous day">‹</button>
         <span className="date-label">{formatDate(date)}</span>
         <button
           className="date-btn"
           onClick={() => shiftDate(1)}
           disabled={date >= getTodayDate()}
+          aria-label="Next day"
         >›</button>
       </div>
 
@@ -103,7 +105,7 @@ export default function Dashboard({ settings, initialOpenMeal, onAddFood }) {
             <span className="cal-stat-label">Goal</span>
           </div>
           <div className="cal-stat">
-            <span className="cal-stat-num" style={{ color: calOver ? '#ef4444' : '#16a34a' }}>
+            <span className={`cal-stat-num ${calOver ? 'over' : 'left'}`}>
               {calOver ? `+${Math.abs(remaining)}` : remaining}
             </span>
             <span className="cal-stat-label">{calOver ? 'Over' : 'Left'}</span>
@@ -113,10 +115,10 @@ export default function Dashboard({ settings, initialOpenMeal, onAddFood }) {
 
       {/* Macro bars */}
       <div className="macro-card card">
-        <MacroBar label="Protein" value={parseFloat(totals.protein.toFixed(1))} goal={settings.proteinGoal} color="#dc2626" />
-        <MacroBar label="Carbs" value={parseFloat(totals.carbs.toFixed(1))} goal={settings.carbsGoal} color="#ea580c" />
-        <MacroBar label="Fat" value={parseFloat(totals.fat.toFixed(1))} goal={settings.fatGoal} color="#9333ea" />
-        <MacroBar label="Fiber" value={parseFloat(totals.fiber.toFixed(1))} goal={settings.fiberGoal} color="#0891b2" />
+        <MacroBar label="Protein" value={parseFloat(totals.protein.toFixed(1))} goal={settings.proteinGoal} color="var(--protein)" />
+        <MacroBar label="Carbs" value={parseFloat(totals.carbs.toFixed(1))} goal={settings.carbsGoal} color="var(--carbs)" />
+        <MacroBar label="Fat" value={parseFloat(totals.fat.toFixed(1))} goal={settings.fatGoal} color="var(--fat)" />
+        <MacroBar label="Fiber" value={parseFloat(totals.fiber.toFixed(1))} goal={settings.fiberGoal} color="var(--fiber)" />
       </div>
 
       {/* Meal log */}
@@ -139,6 +141,7 @@ export default function Dashboard({ settings, initialOpenMeal, onAddFood }) {
           />
         ))}
       </div>
+      <Daisy />
     </div>
   );
 }

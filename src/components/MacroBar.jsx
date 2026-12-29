@@ -5,8 +5,8 @@ export default function MacroBar({ label, value, goal, color, unit = 'g' }) {
   return (
     <div className="macro-bar-wrap">
       <div className="macro-bar-header">
-        <span className="macro-bar-label" style={{ color }}>{label}</span>
-        <span className="macro-bar-value">
+        <span className="macro-bar-label">{label}</span>
+        <span className={`macro-bar-value ${over ? 'over' : ''}`}>
           <strong>{value}{unit}</strong>
           <span className="macro-bar-goal"> / {goal}{unit}</span>
         </span>
@@ -16,7 +16,7 @@ export default function MacroBar({ label, value, goal, color, unit = 'g' }) {
           className="macro-bar-fill"
           style={{
             width: `${pct}%`,
-            background: over ? '#ef4444' : color,
+            background: over ? 'var(--danger)' : color,
           }}
         />
       </div>

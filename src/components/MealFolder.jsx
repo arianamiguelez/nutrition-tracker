@@ -20,6 +20,9 @@ export default function MealFolder({ group, index, isOpen, onToggle, onAdd, onEd
             <span key={i} className={`folder-paper p${i + 1}`} aria-hidden="true" />
           ))}
           <span className="folder-front">
+            <svg className="folder-rings" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="24" /><circle cx="60" cy="60" r="37" /><circle cx="60" cy="60" r="50" />
+            </svg>
             <span className="section-title">{group.label}</span>
             <span className="meal-group-summary">
               {count === 0 ? 'Empty' : `${count} ${count === 1 ? 'food' : 'foods'} · ${calories} kcal`}

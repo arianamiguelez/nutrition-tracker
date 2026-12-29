@@ -5,8 +5,6 @@ const MACROS = [
   { key: 'fat', label: 'fat', kcalPerGram: 9, color: 'var(--fat)' },
 ];
 
-const GAP = 1; // space between colors, as a percentage of the ring
-
 export default function CalorieRing({ totals, goal }) {
   const filled = Math.min((totals.calories / goal) * 100, 100);
   const macroKcal = MACROS.reduce((sum, m) => sum + totals[m.key] * m.kcalPerGram, 0);
@@ -22,7 +20,6 @@ export default function CalorieRing({ totals, goal }) {
   }
 
   const split = segments.filter(m => m.label).map(m => `${Math.round(m.share * 100)}% ${m.label}`).join(', ');
-  const gap = segments.length > 1 ? GAP : 0;
   let start = 0;
 
   return (
@@ -32,7 +29,7 @@ export default function CalorieRing({ totals, goal }) {
       role="img"
       aria-label={`${totals.calories} of ${goal} calories${split && `: ${split}`}`}
     >
-      <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" strokeWidth="12" />
+      <circle cx="60" cy="60" r="46" fill="none" stroke="var(--track)" strokeWidth="17" />
       {filled > 0 && segments.map(m => {
         const length = m.share * filled;
         const offset = start;
@@ -41,16 +38,19 @@ export default function CalorieRing({ totals, goal }) {
           <circle
             key={m.key}
             data-macro={m.key}
-            cx="60" cy="60" r="50" fill="none"
+            cx="60" cy="60" r="46" fill="none"
             style={{ stroke: m.color }}
-            strokeWidth="12"
+            strokeWidth="17"
             pathLength="100"
-            strokeDasharray={`${Math.max(length - gap, length / 2)} 100`}
+            strokeDasharray={`${length} 100`}
             strokeDashoffset={-offset}
             transform="rotate(-90 60 60)"
           />
         );
       })}
+      {/* Thin lines that split the ring into three record-groove stripes. */}
+      <circle cx="60" cy="60" r="49" fill="none" stroke="var(--card)" strokeWidth="1.6" />
+      <circle cx="60" cy="60" r="43.4" fill="none" stroke="var(--card)" strokeWidth="1.6" />
     </svg>
   );
 }

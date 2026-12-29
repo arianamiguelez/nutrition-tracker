@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Arch } from './components/Decor.jsx';
 import NavBar from './components/NavBar.jsx';
 import Dashboard from './views/Dashboard.jsx';
 import AddFood from './views/AddFood.jsx';
@@ -45,6 +46,9 @@ export default function App() {
   return (
     <div className="app">
       <main className="main-content">
+        {/* Other screens have a left-aligned title where the left arch would be. */}
+        {view === 'today' && <Arch side="left" />}
+        <Arch side="right" />
         {view === 'today' && (
           <Dashboard settings={settings} initialOpenMeal={loggedMeal} onAddFood={handleAddFood} />
         )}

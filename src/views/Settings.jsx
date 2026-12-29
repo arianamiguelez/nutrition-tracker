@@ -39,7 +39,7 @@ export default function Settings({ settings, onUpdate }) {
 
       {/* API Key */}
       <div className="settings-section card">
-        <h3 className="settings-section-title">🤖 Claude Vision API</h3>
+        <h3 className="settings-section-title">Claude Vision API</h3>
         <p className="settings-desc">
           Add your Anthropic API key to let the app automatically read nutrition labels from photos.
           Get one at <strong>platform.anthropic.com</strong>.
@@ -60,7 +60,7 @@ export default function Settings({ settings, onUpdate }) {
             onClick={() => setShowKey(v => !v)}
             type="button"
           >
-            {showKey ? '🙈' : '👁️'}
+            {showKey ? 'Hide' : 'Show'}
           </button>
         </div>
         {form.apiKey
@@ -71,7 +71,7 @@ export default function Settings({ settings, onUpdate }) {
 
       {/* Daily Goals */}
       <div className="settings-section card">
-        <h3 className="settings-section-title">🎯 Daily Goals</h3>
+        <h3 className="settings-section-title">Daily Goals</h3>
         <label className="field-label">Calorie Goal (kcal)</label>
         <input className="field-input" type="number" inputMode="numeric" value={form.calorieGoal} onChange={e => handleChange('calorieGoal', e.target.value)} />
         <label className="field-label">Protein Goal (g)</label>
@@ -90,7 +90,7 @@ export default function Settings({ settings, onUpdate }) {
 
       {/* Danger zone */}
       <div className="settings-section card danger-card">
-        <h3 className="settings-section-title">⚠️ Data</h3>
+        <h3 className="settings-section-title">Data</h3>
         <button className="btn-danger" onClick={handleClearAll}>
           Clear All Meal Data
         </button>
