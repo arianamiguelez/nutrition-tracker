@@ -1,4 +1,5 @@
 import { getAllLogs, saveAllLogs, getSettings, getTodayDate } from './storage.js';
+import { parseProfile, PROFILE_KEYS } from './profile.js';
 import { getWeights, saveWeights, isValidWeight } from './weight.js';
 
 const GOALS = ['calorieGoal', 'proteinGoal', 'carbsGoal', 'fatGoal', 'fiberGoal'];
@@ -13,6 +14,7 @@ export function createBackup() {
     version: 1,
     savedOn: getTodayDate(),
     goals: Object.fromEntries(GOALS.map(goal => [goal, settings[goal]])),
+    profile: Object.fromEntries(PROFILE_KEYS.map(key => [key, settings[key]])),
     log: getAllLogs(),
     weights: getWeights(),
   };
@@ -62,7 +64,9 @@ export function parseBackup(text) {
     throw new Error("This isn't a backup from this app, or the file is damaged. Nothing was changed.");
   }
   const goals = Object.fromEntries(GOALS.filter(goal => data.goals?.[goal] > 0).map(goal => [goal, data.goals[goal]]));
-  return { log: data.log, goals, weights };
+  // Only real answers, so a blank one never erases what's already on this device.
+  const profile = Object.fromEntries(Object.entries(parseProfile(data.profile).profile).filter(([, answer]) => answer !== ''));
+  return { log: data.log, goals, profile, weights };
 }
 
 // Adds foods that aren't here yet. Existing foods are never changed or removed.

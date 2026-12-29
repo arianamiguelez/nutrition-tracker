@@ -8,6 +8,13 @@ export const DEFAULT_SETTINGS = {
   carbsGoal: 250,
   fatGoal: 65,
   fiberGoal: 25,
+  // "About You" answers; '' means not answered yet.
+  startWeight: '',
+  targetWeight: '',
+  age: '',
+  height: '',
+  gender: '',
+  activity: '',
 };
 
 export function getSettings() {

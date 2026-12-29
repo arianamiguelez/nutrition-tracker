@@ -20,7 +20,7 @@ function formatChange(change) {
   return `${change > 0 ? '+' : '–'}${Math.abs(change).toFixed(1)} kg`;
 }
 
-export default function Weight({ onBack }) {
+export default function Weight({ settings }) {
   const [weights, setWeights] = useState(getWeights);
   const [date, setDate] = useState(getTodayDate);
   const [value, setValue] = useState('');
@@ -30,6 +30,10 @@ export default function Weight({ onBack }) {
   const entries = toWeightList(weights);
   const first = entries[0];
   const latest = entries.at(-1);
+  // Progress counts from the starting weight in Settings, or else the first entry.
+  const baseline = settings.startWeight
+    ? { kg: settings.startWeight, label: 'since you started' }
+    : entries.length > 1 && { kg: first.kg, label: `since ${formatDayInline(first.date)}` };
 
   function update(next) {
     saveWeights(next);
@@ -62,10 +66,7 @@ export default function Weight({ onBack }) {
 
   return (
     <div className="view">
-      <div className="view-header">
-        <button className="back-btn" onClick={onBack}>← Back</button>
-        <h2 className="view-title">Weight</h2>
-      </div>
+      <h2 className="view-title">Weight</h2>
 
       {latest ? (
         <div className="card">
@@ -74,14 +75,14 @@ export default function Weight({ onBack }) {
               <span className="cal-stat-num left">{latest.kg.toFixed(1)}</span>
               <span className="cal-stat-label">kg, latest</span>
             </div>
-            {entries.length > 1 && (
+            {baseline && (
               <div className="cal-stat">
-                <span className="cal-stat-num">{formatChange(Math.round((latest.kg - first.kg) * 10) / 10)}</span>
-                <span className="cal-stat-label">since {formatDayInline(first.date)}</span>
+                <span className="cal-stat-num">{formatChange(Math.round((latest.kg - baseline.kg) * 10) / 10)}</span>
+                <span className="cal-stat-label">{baseline.label}</span>
               </div>
             )}
           </div>
-          <WeightChart entries={entries} formatDay={formatDay} />
+          <WeightChart entries={entries} target={settings.targetWeight || null} formatDay={formatDay} />
           {entries.length === 1 && <p className="settings-desc">Add another day to start your line.</p>}
         </div>
       ) : (
@@ -92,7 +93,7 @@ export default function Weight({ onBack }) {
 
       <form className="settings-section card" onSubmit={handleSubmit} noValidate>
         <h3 className="settings-section-title">Add Weight</h3>
-        <div className="weight-fields">
+        <div className="paired-fields">
           <div>
             <label className="field-label" htmlFor="weight-kg">Weight (kg)</label>
             <input

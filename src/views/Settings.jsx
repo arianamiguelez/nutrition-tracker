@@ -1,12 +1,15 @@
 import { useState, useRef } from 'react';
 import { saveSettings, DEFAULT_SETTINGS } from '../utils/storage.js';
 import { saveBackupFile, parseBackup, restoreLog, restoreWeights } from '../utils/backup.js';
+import { parseProfile } from '../utils/profile.js';
+import ProfileCard from '../components/ProfileCard.jsx';
 import { getWeights, toWeightList } from '../utils/weight.js';
 
-export default function Settings({ settings, onUpdate, onOpenWeight }) {
+export default function Settings({ settings, onUpdate }) {
   const [form, setForm] = useState({ ...settings });
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [backupMessage, setBackupMessage] = useState(null);
   const restoreInputRef = useRef(null);
   const latestWeight = toWeightList(getWeights()).at(-1);
@@ -14,11 +17,15 @@ export default function Settings({ settings, onUpdate, onOpenWeight }) {
   function handleChange(field, value) {
     setForm(prev => ({ ...prev, [field]: value }));
     setSaved(false);
+    setSaveError('');
   }
 
   function handleSave() {
+    const { profile, errors } = parseProfile(form);
+    if (errors.length > 0) return setSaveError(errors[0]);
     const updated = {
       ...form,
+      ...profile,
       calorieGoal: parseInt(form.calorieGoal) || DEFAULT_SETTINGS.calorieGoal,
       proteinGoal: parseInt(form.proteinGoal) || DEFAULT_SETTINGS.proteinGoal,
       carbsGoal: parseInt(form.carbsGoal) || DEFAULT_SETTINGS.carbsGoal,
@@ -45,13 +52,13 @@ export default function Settings({ settings, onUpdate, onOpenWeight }) {
     e.target.value = '';
     if (!file) return;
     try {
-      const { log, goals, weights } = parseBackup(await file.text());
+      const { log, goals, profile, weights } = parseBackup(await file.text());
       const added = restoreLog(log);
       const addedWeights = restoreWeights(weights);
-      const updated = { ...settings, ...goals };
+      const updated = { ...settings, ...goals, ...profile };
       saveSettings(updated);
       onUpdate(updated);
-      setForm(prev => ({ ...prev, ...goals }));
+      setForm(prev => ({ ...prev, ...goals, ...profile }));
       setBackupMessage({ text: `Backup restored: ${added} ${added === 1 ? 'food' : 'foods'}${addedWeights ? ` and ${addedWeights} ${addedWeights === 1 ? 'weight' : 'weights'}` : ''} added.` });
     } catch (err) {
       setBackupMessage({ error: true, text: err.message });
@@ -69,15 +76,7 @@ export default function Settings({ settings, onUpdate, onOpenWeight }) {
     <div className="view">
       <h2 className="view-title">Settings</h2>
 
-      {/* Weight */}
-      <button className="card weight-link" onClick={onOpenWeight}>
-        <svg className="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 14l3.5-4 3.5 2.5L20 7" /></svg>
-        <span className="weight-link-text">
-          <span className="settings-section-title">Weight Tracker</span>
-          <span className="settings-desc">{latestWeight ? `Latest: ${latestWeight.kg.toFixed(1)} kg` : 'Follow your weight over time'}</span>
-        </span>
-        <span className="weight-link-arrow" aria-hidden="true">›</span>
-      </button>
+      <ProfileCard form={form} onChange={handleChange} latestWeight={latestWeight?.kg} />
 
       {/* API Key */}
       <div className="settings-section card">
@@ -129,6 +128,7 @@ export default function Settings({ settings, onUpdate, onOpenWeight }) {
       <button className="btn-primary save-btn" onClick={handleSave}>
         {saved ? '✓ Saved!' : 'Save Settings'}
       </button>
+      {saveError && <p className="error-msg" role="alert">{saveError}</p>}
 
       {/* Backup */}
       <div className="settings-section card backup-card">
@@ -136,7 +136,7 @@ export default function Settings({ settings, onUpdate, onOpenWeight }) {
         <p className="settings-desc">
           Your foods and weights are saved on this device only. Save a backup file now and then so you
           don't lose them, or to move them to another device. Restoring adds what's
-          missing and your saved goals; it never removes anything.
+          missing, plus your saved goals and answers; it never removes anything.
         </p>
         <button className="btn-primary" onClick={handleBackup}>Save a Backup</button>
         <button className="btn-ghost" onClick={() => restoreInputRef.current.click()}>Restore a Backup</button>

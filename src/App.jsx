@@ -57,11 +57,11 @@ export default function App() {
           <AddFood settings={settings} meal={addMeal} onLog={handleLog} />
         )}
         {view === 'settings' && (
-          <Settings settings={settings} onUpdate={handleSettingsUpdate} onOpenWeight={() => handleNav('weight')} />
+          <Settings settings={settings} onUpdate={handleSettingsUpdate} />
         )}
-        {view === 'weight' && <Weight onBack={() => handleNav('settings')} />}
+        {view === 'weight' && <Weight settings={settings} />}
       </main>
-      <NavBar view={view === 'weight' ? 'settings' : view} setView={handleNav} />
+      <NavBar view={view} setView={handleNav} />
     </div>
   );
 }

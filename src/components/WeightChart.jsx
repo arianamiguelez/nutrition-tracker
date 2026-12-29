@@ -22,10 +22,10 @@ function getTicks(values) {
   return Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => low + i * step);
 }
 
-export default function WeightChart({ entries, formatDay }) {
+export default function WeightChart({ entries, target, formatDay }) {
   const [pickedDate, setPickedDate] = useState(null);
 
-  const ticks = getTicks(entries.map(e => e.kg));
+  const ticks = getTicks([...entries.map(e => e.kg), ...(target ? [target] : [])]);
   const low = ticks[0];
   const high = ticks.at(-1);
   const start = toTime(entries[0].date);
@@ -81,6 +81,12 @@ export default function WeightChart({ entries, formatDay }) {
             <text className="weight-axis" x={PLOT.left - 6} y={y(tick) + 4} textAnchor="end">{tick}</text>
           </g>
         ))}
+        {target && (
+          <>
+            <line className="weight-target" x1={PLOT.left} x2={PLOT.right} y1={y(target)} y2={y(target)} />
+            <text className="weight-axis" x={PLOT.left + 4} y={y(target) + (y(target) > PLOT.top + 20 ? -5 : 15)}>Target {target} kg</text>
+          </>
+        )}
         {span > 0 && (
           <>
             <path className="weight-area" d={`${line} L${points.at(-1).x} ${PLOT.bottom} L${points[0].x} ${PLOT.bottom} Z`} />

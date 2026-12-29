@@ -1012,19 +1012,6 @@ html, body, #root {
 .danger-card { border: 1.5px solid #cf9a8a; }
 
 /* ─── Weight ────────────────────────────────────── */
-.weight-link {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  border: none;
-  text-align: left;
-  cursor: pointer;
-}
-.weight-link .line-icon { width: 30px; height: 30px; flex-shrink: 0; color: var(--primary); }
-.weight-link-text { display: flex; flex-direction: column; flex: 1; }
-.weight-link-arrow { font-size: 26px; line-height: 1; color: var(--primary); }
-
 .weight-stats { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-bottom: 12px; }
 .weight-readout { margin-bottom: 8px; font-size: 14px; color: var(--text-muted); }
 .weight-readout strong { color: var(--text); }
@@ -1034,17 +1021,37 @@ html, body, #root {
 .weight-chart svg:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .weight-grid { stroke: var(--border); stroke-width: 1; }
 .weight-axis { fill: var(--text-muted); font-size: 12px; }
+.weight-target { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .weight-area { fill: var(--protein); opacity: .12; }
 .weight-line { fill: none; stroke: var(--protein); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .weight-cursor { stroke: var(--text-muted); stroke-width: 1; }
 .weight-dot { fill: var(--protein); stroke: var(--card); stroke-width: 2; }
 .weight-dot.active { fill: var(--primary); }
 
-.weight-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.weight-fields > div { min-width: 0; }
-.weight-fields .field-label { margin-bottom: 6px; }
+.paired-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.paired-fields > div { min-width: 0; }
+.paired-fields .field-label { margin-bottom: 6px; }
+select.field-input {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 38px;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a4833' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 18px;
+  text-overflow: ellipsis;
+}
+
+.estimate {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  background: var(--primary-light);
+  border-radius: var(--radius-sm);
+}
+.estimate-title { font-family: var(--display); font-size: 22px; line-height: 1.2; color: var(--primary); }
+.estimate .settings-desc { color: var(--text); }
 /* iPhones draw date fields wider and shorter than other fields. */
-.weight-fields .field-input { height: 46px; min-width: 0; -webkit-appearance: none; appearance: none; }
+.paired-fields .field-input { height: 46px; min-width: 0; -webkit-appearance: none; appearance: none; }
 
 .weight-history { list-style: none; margin-top: 8px; }
 .weight-history li { display: flex; align-items: center; gap: 4px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 15px; }
@@ -1062,7 +1069,7 @@ html, body, #root {
   .arch { width: 70px; height: 70px; }
   .macro-card { grid-template-columns: 1fr; }
   .folder .section-title { font-size: 17px; }
-  .weight-fields { grid-template-columns: 1fr; }
+  .paired-fields { grid-template-columns: 1fr; }
 }
 
 /* ─── Wide windows: show the app as a rounded card ─ */
