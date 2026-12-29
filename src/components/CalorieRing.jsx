@@ -1,18 +1,19 @@
-// Calories per gram, used to size each macro's share of the ring.
+import { KCAL_PER_GRAM } from '../utils/macros.js';
+
 const MACROS = [
-  { key: 'protein', label: 'protein', kcalPerGram: 4, color: 'var(--protein)' },
-  { key: 'carbs', label: 'carbs', kcalPerGram: 4, color: 'var(--carbs)' },
-  { key: 'fat', label: 'fat', kcalPerGram: 9, color: 'var(--fat)' },
+  { key: 'protein', label: 'protein', color: 'var(--protein)' },
+  { key: 'carbs', label: 'carbs', color: 'var(--carbs)' },
+  { key: 'fat', label: 'fat', color: 'var(--fat)' },
 ];
 
 export default function CalorieRing({ totals, goal }) {
   const filled = Math.min((totals.calories / goal) * 100, 100);
-  const macroKcal = MACROS.reduce((sum, m) => sum + totals[m.key] * m.kcalPerGram, 0);
+  const macroKcal = MACROS.reduce((sum, m) => sum + totals[m.key] * KCAL_PER_GRAM[m.key], 0);
 
   // Labels round, so macro calories rarely add up to the logged total exactly.
   // Splitting the filled part by share keeps its length true to the total.
   let segments = MACROS
-    .map(m => ({ ...m, share: macroKcal > 0 ? (totals[m.key] * m.kcalPerGram) / macroKcal : 0 }))
+    .map(m => ({ ...m, share: macroKcal > 0 ? (totals[m.key] * KCAL_PER_GRAM[m.key]) / macroKcal : 0 }))
     .filter(m => m.share > 0);
   // Foods entered with calories only have no macros to split by.
   if (segments.length === 0) {

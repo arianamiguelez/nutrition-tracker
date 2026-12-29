@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { saveSettings, DEFAULT_SETTINGS } from '../utils/storage.js';
 import { saveBackupFile, parseBackup, restoreLog, restoreWeights } from '../utils/backup.js';
 import { parseProfile } from '../utils/profile.js';
+import GoalsCard from '../components/GoalsCard.jsx';
 import ProfileCard from '../components/ProfileCard.jsx';
 import { getWeights, toWeightList } from '../utils/weight.js';
 
@@ -110,20 +111,7 @@ export default function Settings({ settings, onUpdate }) {
         }
       </div>
 
-      {/* Daily Goals */}
-      <div className="settings-section card">
-        <h3 className="settings-section-title">Daily Goals</h3>
-        <label className="field-label">Calorie Goal (kcal)</label>
-        <input className="field-input" type="number" inputMode="numeric" value={form.calorieGoal} onChange={e => handleChange('calorieGoal', e.target.value)} />
-        <label className="field-label">Protein Goal (g)</label>
-        <input className="field-input" type="number" inputMode="numeric" value={form.proteinGoal} onChange={e => handleChange('proteinGoal', e.target.value)} />
-        <label className="field-label">Carbs Goal (g)</label>
-        <input className="field-input" type="number" inputMode="numeric" value={form.carbsGoal} onChange={e => handleChange('carbsGoal', e.target.value)} />
-        <label className="field-label">Fat Goal (g)</label>
-        <input className="field-input" type="number" inputMode="numeric" value={form.fatGoal} onChange={e => handleChange('fatGoal', e.target.value)} />
-        <label className="field-label">Fiber Goal (g)</label>
-        <input className="field-input" type="number" inputMode="numeric" value={form.fiberGoal} onChange={e => handleChange('fiberGoal', e.target.value)} />
-      </div>
+      <GoalsCard form={form} onChange={handleChange} />
 
       <button className="btn-primary save-btn" onClick={handleSave}>
         {saved ? '✓ Saved!' : 'Save Settings'}

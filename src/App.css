@@ -1039,6 +1039,13 @@ select.field-input {
   text-overflow: ellipsis;
 }
 
+.goal-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.goal-kcal { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.goal-dot { width: 10px; height: 10px; border-radius: 50%; }
+.goal-dot.protein { background: var(--protein); }
+.goal-dot.carbs { background: var(--carbs); }
+.goal-dot.fat { background: var(--fat); }
+
 .estimate {
   display: flex;
   flex-direction: column;
