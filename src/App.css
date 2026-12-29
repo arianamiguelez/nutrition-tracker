@@ -1021,3 +1021,19 @@ html, body, #root {
   .macro-card { grid-template-columns: 1fr; }
   .folder .section-title { font-size: 17px; }
 }
+
+/* ─── Wide windows: show the app as a rounded card ─ */
+@media (min-width: 520px) {
+  html, body, #root { background: #d6c5a4; }
+  #root { display: grid; place-items: center; }
+  .app {
+    width: 100%;
+    height: calc(100dvh - 40px);
+    background: var(--bg);
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(75,53,39,.28);
+    /* Keeps the fixed menu and panels inside the rounded frame. */
+    transform: translateZ(0);
+  }
+}
