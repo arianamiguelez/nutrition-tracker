@@ -1008,6 +1008,7 @@ html, body, #root {
 .key-status.none { color: var(--text-muted); }
 
 .save-btn { margin-bottom: 0; }
+.backup-card { margin-top: 12px; }
 .danger-card { border: 1.5px solid #cf9a8a; }
 
 /* ─── Misc ──────────────────────────────────────── */

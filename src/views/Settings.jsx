@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { saveSettings, DEFAULT_SETTINGS } from '../utils/storage.js';
+import { saveBackupFile, parseBackup, restoreLog } from '../utils/backup.js';
 
 export default function Settings({ settings, onUpdate }) {
   const [form, setForm] = useState({ ...settings });
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [backupMessage, setBackupMessage] = useState(null);
+  const restoreInputRef = useRef(null);
 
   function handleChange(field, value) {
     setForm(prev => ({ ...prev, [field]: value }));
@@ -24,6 +27,32 @@ export default function Settings({ settings, onUpdate }) {
     onUpdate(updated);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
+  }
+
+  async function handleBackup() {
+    setBackupMessage(null);
+    try {
+      if (await saveBackupFile()) setBackupMessage({ text: 'Backup file created.' });
+    } catch {
+      setBackupMessage({ error: true, text: 'Could not create the backup. Please try again.' });
+    }
+  }
+
+  async function handleRestore(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const { log, goals } = parseBackup(await file.text());
+      const added = restoreLog(log);
+      const updated = { ...settings, ...goals };
+      saveSettings(updated);
+      onUpdate(updated);
+      setForm(prev => ({ ...prev, ...goals }));
+      setBackupMessage({ text: `Backup restored: ${added} ${added === 1 ? 'food' : 'foods'} added.` });
+    } catch (err) {
+      setBackupMessage({ error: true, text: err.message });
+    }
   }
 
   function handleClearAll() {
@@ -87,6 +116,29 @@ export default function Settings({ settings, onUpdate }) {
       <button className="btn-primary save-btn" onClick={handleSave}>
         {saved ? '✓ Saved!' : 'Save Settings'}
       </button>
+
+      {/* Backup */}
+      <div className="settings-section card backup-card">
+        <h3 className="settings-section-title">Backup</h3>
+        <p className="settings-desc">
+          Your foods are saved on this device only. Save a backup file now and then so you
+          don't lose them, or to move them to another device. Restoring adds foods and your
+          saved goals; it never removes foods.
+        </p>
+        <button className="btn-primary" onClick={handleBackup}>Save a Backup</button>
+        <button className="btn-ghost" onClick={() => restoreInputRef.current.click()}>Restore a Backup</button>
+        <input
+          ref={restoreInputRef}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          aria-label="Backup file"
+          onChange={handleRestore}
+        />
+        {backupMessage && (
+          <p className={backupMessage.error ? 'error-msg' : 'key-status ok'} role="status">{backupMessage.text}</p>
+        )}
+      </div>
 
       {/* Danger zone */}
       <div className="settings-section card danger-card">

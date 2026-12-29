@@ -23,6 +23,14 @@ export function saveSettings(settings) {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
+export function getAllLogs() {
+  return JSON.parse(localStorage.getItem(LOG_KEY) || '{}');
+}
+
+export function saveAllLogs(all) {
+  localStorage.setItem(LOG_KEY, JSON.stringify(all));
+}
+
 export function getLog(date) {
   try {
     const all = JSON.parse(localStorage.getItem(LOG_KEY) || '{}');
